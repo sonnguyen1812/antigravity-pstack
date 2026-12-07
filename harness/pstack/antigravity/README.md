@@ -14,16 +14,29 @@ fork it. improve it. make it yours. PRs are welcome!
 
 ## install
 
-in antigravity:
+in antigravity (from GitHub):
+
+```bash
+agy plugin install https://github.com/sonnguyen1812/antigravity-pstack/tree/main/harness/pstack/antigravity
+```
+
+to update later, reinstall from GitHub:
+
+```bash
+agy plugin uninstall pstack
+agy plugin install https://github.com/sonnguyen1812/antigravity-pstack/tree/main/harness/pstack/antigravity
+```
+
+or install from a local checkout (or copy this folder into `~/.gemini/config/plugins/pstack/` and enable it under **Customizations**):
 
 ```bash
 agy plugin validate --strict .
 agy plugin install .
 ```
 
-or copy this plugin folder into `~/.gemini/config/plugins/pstack/` and enable it under **Customizations**.
+the [antigravity harness reference](./docs/harness/antigravity.md) documents all tool, agent, model, and path mappings. in antigravity, `/swarm` is renamed to `/pstack-swarm` so it does not shadow antigravity's built-in `/swarm`, `/setup-pstack` writes your model tier choices to `~/.gemini/config/rules/pstack-models.md`, and any step that needs a cursor-only feature (such as bugbot or automations) is skipped with a one-line note.
 
-maintenance scripts included in `scripts/`:
+this antigravity bundle lives at [`harness/pstack/antigravity/`](https://github.com/sonnguyen1812/antigravity-pstack/tree/main/harness/pstack/antigravity). maintenance scripts included in `scripts/`:
 
 - `node scripts/validate-plugin.mjs` validates the Antigravity manifest, frontmatter, tool names, and relative links.
 - `node scripts/sync-upstream.mjs [--check | --apply]` checks or syncs the 42 platform-agnostic upstream skills from `cursor/plugins/pstack`.
@@ -35,7 +48,7 @@ two steps:
 1. run [`/setup-pstack`](./skills/setup-pstack/SKILL.md), pick a budget, and choose which Antigravity model tiers you want per role.
 2. use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) whenever you're doing anything that requires rigor.
 
-new here? the [pstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. for Antigravity-specific tool, agent, model, and path mappings, see [docs/harness/antigravity.md](./docs/harness/antigravity.md). stuck, or unsure which skill fits? ask [`/poteto-help`](./skills/poteto-help/SKILL.md).
+new here? the [pstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [`/poteto-help`](./skills/poteto-help/SKILL.md).
 
 that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box on Antigravity, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, judgment, and review panels default to `pro`, and `pstack-swarm` workers default to `flash` (or distinct picker models when running inside an active Antigravity `/swarm` session). [`/setup-pstack`](./skills/setup-pstack/SKILL.md) changes any of it.
 
@@ -217,7 +230,7 @@ pstack also ships [`poteto-agent`](./agents/poteto-agent.md) (invoked via `invok
 
 [`/poteto-mode`](./skills/poteto-mode/SKILL.md) and [`poteto-agent`](./agents/poteto-agent.md) route through the same wrapper.
 
-pstack also ships [Comment Sicko](./agents/comment-sicko.md), a comment reviewer available via `invoke_subagent` (`TypeName: "comment-sicko"`). usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
+pstack also ships [Comment Sicko](./agents/comment-sicko.md), a subagent-only (`mainAgent: false`, so it does not appear in `agy agent`) comment cleaner available via `invoke_subagent` (`TypeName: "comment-sicko"`). usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
 
 ## principles
 
@@ -274,6 +287,8 @@ Antigravity already has `/plan` which works great with pstack. but personally, i
 type [`/automate-me`](./skills/automate-me/SKILL.md). it mines your recent transcripts, drafts a `<your-name>-mode` skill from how you've actually worked, and routes through pstack underneath. you keep pstack as the base and end up with your own routing skill alongside `poteto-mode`.
 
 models are configurable too. type [`/setup-pstack`](./skills/setup-pstack/SKILL.md). it writes an `always_on` rule at `~/.gemini/config/rules/pstack-models.md` mapping each role (code, judgment, the review panels) to an Antigravity model tier (`pro`, `flash`, `flash_lite`, or `inherit`). every skill reads it and falls back to sensible defaults when the rule is absent, so you override only what you want.
+
+when a default changes, a rule written before the change still pins the old default until you run `/setup-pstack` again. that run preserves custom role overrides while updating the preset defaults; to reset everything, choose a preset reset or delete that role's line or the file first.
 
 ## automations
 
