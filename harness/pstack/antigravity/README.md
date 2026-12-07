@@ -35,7 +35,7 @@ two steps:
 1. run [`/setup-pstack`](./skills/setup-pstack/SKILL.md), pick a budget, and choose which Antigravity model tiers you want per role.
 2. use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) whenever you're doing anything that requires rigor.
 
-new here? the [pstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [`/poteto-help`](./skills/poteto-help/SKILL.md).
+new here? the [pstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. for Antigravity-specific tool, agent, model, and path mappings, see [docs/harness/antigravity.md](./docs/harness/antigravity.md). stuck, or unsure which skill fits? ask [`/poteto-help`](./skills/poteto-help/SKILL.md).
 
 that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box on Antigravity, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, judgment, and review panels default to `pro`, and `pstack-swarm` workers default to `flash` (or distinct picker models when running inside an active Antigravity `/swarm` session). [`/setup-pstack`](./skills/setup-pstack/SKILL.md) changes any of it.
 
