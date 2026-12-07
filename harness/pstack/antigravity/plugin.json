@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "pstack",
+  "displayName": "pstack",
+  "version": "0.15.51",
+  "description": "if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Run /setup-pstack to configure model tiers for pstack roles",
+    "Run /poteto-mode to tackle my current task with full rigor and verification",
+    "Run /poteto-help to find the right pstack skill or playbook"
+  ],
+  "author": {
+    "name": "Lauren Tan"
+  },
+  "homepage": "https://github.com/cursor/plugins/tree/main/pstack",
+  "repository": "https://github.com/cursor/plugins",
+  "license": "MIT",
+  "keywords": [
+    "pstack",
+    "poteto-mode",
+    "workflow",
+    "principles",
+    "agent-style",
+    "subagents",
+    "unslop"
+  ]
+}
