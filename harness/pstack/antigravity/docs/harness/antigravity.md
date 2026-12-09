@@ -22,7 +22,7 @@ Use this reference for Antigravity-specific conventions and as a fallback mappin
 
 | Cursor | Antigravity |
 | --- | --- |
-| `poteto-agent` | Native bundled agent (`agents/poteto-agent.md`, `mainAgent: true`, `subagent: true`, `model: inherit`, `commandExecutionPolicy: sandbox`, 15 native tools + inherited MCP/customizations). Select as main agent via `agy --agent poteto-agent`, `/agents`, or the Agent Picker; spawn as a delegate with `invoke_subagent(TypeName: "poteto-agent")`. |
+| `poteto-agent` | Native bundled agent (`agents/poteto-agent.md`, `mainAgent: true`, `subagent: true`, `model: inherit`, `commandExecutionPolicy: sandbox`, 16 native tools including `swarm` for active `/swarm` sessions + inherited MCP/customizations). Select as main agent via `agy --agent poteto-agent`, `/agents`, or the Agent Picker; spawn as a delegate with `invoke_subagent(TypeName: "poteto-agent")`. |
 | `comment-sicko` | Native bundled agent (`agents/comment-sicko.md`, `subagent: true`, `model: inherit`, `commandExecutionPolicy: sandbox`, scoped to `[read_file, edit_file, run_command, send_message]`). |
 | `subagent_type: generalPurpose` | `TypeName: "self"`. Never substitute `self` for `poteto-agent` on `/poteto-mode` delegates. |
 | `readonly: true` | `TypeName: "research"` (read-only sandbox, no network). If read-only work needs shell, network, or MCP access, use `TypeName: "self"`, instruct it not to edit files, and verify `git status` afterward. |
@@ -64,7 +64,7 @@ Antigravity has no Cursor Automations, Bugbot, Cursor cloud agents, or built-in 
 
 | Cursor | Antigravity |
 | --- | --- |
-| Cursor Automations (`routines`, `update_state`, `api2.cursor.sh/automations` webhooks, routine wakes, `SendToUser` secret requests) | Skip with the line. |
+| Cursor Automations (`routines`, `update_state`, `api2.cursor.sh/automations` webhooks, routine wakes, `SendToUser` secret requests) | Skip with the line. Upstream `automations/benny/` and `skills/make-bot-ui/SKILL.md` (Grok Bot webhook UI built on `update_state` routines) are intentionally omitted from this Antigravity bundle. |
 | Bugbot | Triage existing Bugbot review threads on GitHub PRs with `gh`. Skip steps that start, wait for, or configure Bugbot. |
 | Cursor cloud agents | Map `environment: "cloud"` to `Workspace: "branch"` or `"share"`. Skip steps that depend on Cursor's cloud dashboard or machine. |
 | Built-in PR tool | Use `gh` commands (such as `gh pr create`). Not a skip — write no skip line. |

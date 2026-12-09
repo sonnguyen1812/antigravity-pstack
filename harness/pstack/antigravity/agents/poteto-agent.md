@@ -21,6 +21,7 @@ tools:
   - update_focus
   - run_workflow
   - schedule
+  - swarm
 inheritMcp: true
 inheritCustomizations: true
 ---
