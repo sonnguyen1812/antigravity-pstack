@@ -185,7 +185,6 @@ const VALID_TOOLS = new Set([
   "update_focus",
   "run_workflow",
   "schedule",
-  "swarm",
   "call_mcp_tool",
   "list_resources",
   "read_resource",

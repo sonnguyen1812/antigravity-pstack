@@ -22,7 +22,7 @@ Use this reference for Antigravity-specific conventions and as a fallback mappin
 
 | Cursor | Antigravity |
 | --- | --- |
-| `poteto-agent` | Native bundled agent (`agents/poteto-agent.md`, `mainAgent: true`, `subagent: true`, `model: inherit`, `commandExecutionPolicy: sandbox`, 16 native tools including `swarm` for active `/swarm` sessions + inherited MCP/customizations). Select as main agent via `agy --agent poteto-agent`, `/agents`, or the Agent Picker; spawn as a delegate with `invoke_subagent(TypeName: "poteto-agent")`. |
+| `poteto-agent` | Native bundled agent (`agents/poteto-agent.md`, `mainAgent: true`, `subagent: true`, `model: inherit`, `commandExecutionPolicy: sandbox`, 15 native tools + inherited MCP/customizations). Select as main agent via `agy --agent poteto-agent`, `/agents`, or the Agent Picker; spawn as a delegate with `invoke_subagent(TypeName: "poteto-agent")`. |
 | `comment-sicko` | Native bundled agent (`agents/comment-sicko.md`, `subagent: true`, `model: inherit`, `commandExecutionPolicy: sandbox`, scoped to `[read_file, edit_file, run_command, send_message]`). |
 | `subagent_type: generalPurpose` | `TypeName: "self"`. Never substitute `self` for `poteto-agent` on `/poteto-mode` delegates. |
 | `readonly: true` | `TypeName: "research"` (read-only sandbox, no network). If read-only work needs shell, network, or MCP access, use `TypeName: "self"`, instruct it not to edit files, and verify `git status` afterward. |
@@ -34,7 +34,7 @@ Use this reference for Antigravity-specific conventions and as a fallback mappin
 | `resume` | `send_message` with the existing subagent's `conversationId` when continuing the same work; otherwise spawn a fresh `poteto-agent` with the prior findings. |
 | `file_attachments` | Pass absolute file paths in `Prompt` (or stage files under `<appDataDir>/brain/<conversation-id>/browser_sandbox/` when delegating to `browser`). |
 
-**Built-in `swarm` guardrail.** Never call Antigravity's `swarm` tool (`add`, `title`, `status`, `models`) on your own unless the user explicitly invoked `/swarm` or the conversation already has an active swarm. Use `invoke_subagent` (or `run_workflow` for scripted fan-outs) for standard delegation.
+**Built-in `swarm` guardrail.** Never call Antigravity's `swarm` tool (`add`, `title`, `status`, `models`) on your own unless the user explicitly invoked `/swarm` or the conversation already has an active swarm. Do not list `swarm` in custom agent `tools:` frontmatter — Antigravity's runtime tool registry rejects `tool "swarm" not found in registry` during executor construction. Use `invoke_subagent` (or `run_workflow` for scripted fan-outs) for standard delegation.
 
 ## Models and `/setup-pstack`
 
