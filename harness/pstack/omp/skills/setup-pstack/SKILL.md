@@ -100,8 +100,10 @@ omp config set task.isolation.enabled true
 ```
 
 `task.perCallModel` lets `/arena` and `/interrogate` pass one exact selector from the
-`pstack-panel` list as each `task` item's `model`. `task.isolation.enabled` lets parallel writers
-use `isolated: true` on a `task` item instead of fighting over one checkout.
+`pstack-panel` list as each `task` item's `model` (if `task.perCallModelAllow` is configured,
+panel models must also be listed there; with `task.perCallModel: off`, comma-separated
+`pstack-panel` falls back to its first available model). `task.isolation.enabled` lets parallel
+writers use `isolated: true` on a `task` item instead of fighting over one checkout.
 
 ### 6. Confirm
 

@@ -10,7 +10,7 @@ Answer the user's question about pstack, hand them a prompt they can send, and l
 
 A message that asks for work, such as "use pstack to fix this bug", is not a help question. Read [`poteto-mode`](../poteto-mode/SKILL.md), do the work under it, and mention once that `/poteto-mode` attaches to one task and delegates spawned by `task` should use `agent: "poteto-agent"`.
 
-This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, which the user may not be able to open, so give the user the file's public copy: `https://github.com/cursor/plugins/blob/main/pstack/` followed by its path.
+This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, which the user may not be able to open, so give the user the file's public copy: `https://github.com/sonnguyen1812/antigravity-pstack/blob/main/harness/pstack/omp/` followed by its path.
 
 ## Find out what they need
 
@@ -35,7 +35,7 @@ When the pstack model roles are missing and it matters, ask whether the user wan
 
 ## Get set up
 
-1. Install with `omp plugin link <path-to-harness/pstack/omp>` from a local checkout, or add the marketplace containing it (`omp plugin marketplace add <repo>`) and install (`omp plugin install pstack@<marketplace>`). Restart omp (or run `/reload`) after installing so the extension's `/name` commands load.
+1. Install with `omp plugin link <path-to-harness/pstack/omp>` from a local checkout, or add the marketplace containing it (`omp plugin marketplace add <repo>`) and install (`omp plugin install pstack@<marketplace>`). Restart omp after installing so newly installed extension modules (`extensions/index.ts`) and their `/name` commands load (`/reload` refreshes skills, agents, file commands, and MCP, so `/skill:<name>` works after `/reload`).
 2. Run [`/setup-pstack`](../setup-pstack/SKILL.md). It runs `omp models --json`, asks for a budget, maps your available chat models to pstack roles, and writes `pstack-code`, `pstack-judgment`, `pstack-panel`, `pstack-cross-judge`, and `pstack-swarm` into `modelRoles` in `~/.omp/agent/config.yml`. It also enables `task.perCallModel` for multi-model panels and `task.isolation.enabled` for isolated parallel writers. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
 3. Start a real task with `/poteto-mode`, a goal, and a check that can pass or fail.
 
@@ -128,7 +128,7 @@ The Playbooks section of [`poteto-mode`](../poteto-mode/SKILL.md) lists every pl
 
 pstack has no planning skill. omp's `/plan` (plan mode) works alongside it. For work that spans phases or stacked PRs, asking `/poteto-mode` for a plan runs the [Multi-phase plan playbook](../poteto-mode/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the Prototype playbook or `/architect` settles it in code first.
 
-Principles are one-rule skills that `/poteto-mode` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Typing `/principle-<name>` still loads one on demand, and every hidden skill is readable through `skill://<name>`. [Guide page 8](../../docs/guide/08-principles.md) lists them.
+Principles are one-rule skills that `/poteto-mode` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Typing `/skill:principle-<name>` still loads one on demand, and every hidden skill is readable through `skill://<name>`. [Guide page 8](../../docs/guide/08-principles.md) lists them.
 
 ## Fix a run that went wrong
 
@@ -139,7 +139,7 @@ Principles are one-rule skills that `/poteto-mode` reads and cites in its replie
 | A new model choice had no effect | `/setup-pstack` writes `pstack-*` roles to `~/.omp/agent/config.yml` `modelRoles`; routing changes apply to subsequent subagent launches. Rerun `/setup-pstack` and check `omp config get modelRoles`. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
 | A skill didn't load on its own | Only `/setup-pstack` and `/deslop` load from the user's words. The others load when the user types them or when `/poteto-mode` runs them, and it doesn't run every skill. |
-| Commands from the plugin are missing | Run `omp plugin list`, then `/reload` or restart omp so the extension's `/name` commands load; `/skill:<name>` always works. |
+| Commands from the plugin are missing | Run `omp plugin list`, then restart omp so newly installed extension modules (`extensions/index.ts`) load their `/name` commands. `/reload` refreshes skills, agents, file commands, and MCP, so `/skill:<name>` works after `/reload`. |
 | Parallel agents overwrote each other | Set `isolated: true` on each writing `task` item when `task.isolation.enabled` is on, or give each worker a fresh git worktree or `ovnfs` checkout. |
 | An overnight run moved but finished nothing | `/goal` and `/schedule` need a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |

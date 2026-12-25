@@ -9,6 +9,8 @@ import {
 
 const PLUGIN_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SKILLS_DIR = join(PLUGIN_ROOT, "skills");
+const MODEL_ROLES_HEADING = "## Pstack omp model roles";
+const NATIVE_SKILL_PROMPT_RE = /^\[IMPORTANT: User invoked the "([^"]+)" skill;/m;
 
 interface SkillEntry {
 	name: string;
@@ -16,6 +18,13 @@ interface SkillEntry {
 	filePath: string;
 	baseDir: string;
 }
+
+interface SkillCatalog {
+	entries: SkillEntry[];
+	names: Set<string>;
+}
+
+let cachedCatalog: SkillCatalog | undefined;
 
 function unquote(value: string): string {
 	const trimmed = value.trim();
@@ -69,6 +78,41 @@ function discoverSkills(): SkillEntry[] {
 	return entries.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+function getSkillCatalog(): SkillCatalog {
+	if (!cachedCatalog) {
+		const entries = discoverSkills();
+		cachedCatalog = {
+			entries,
+			names: new Set(entries.map((entry) => entry.name)),
+		};
+	}
+	return cachedCatalog;
+}
+
+function resolveSkillTarget(
+	pi: ExtensionAPI,
+	skill: SkillEntry,
+): { name: string; filePath: string; baseDir: string } {
+	if (existsSync(skill.filePath)) {
+		return { name: skill.name, filePath: skill.filePath, baseDir: skill.baseDir };
+	}
+	const live = pi.pi
+		.getActiveSkills()
+		.find((s) => s.name === skill.name || s.name.endsWith(`/${skill.name}`));
+	if (live) {
+		return { name: live.name, filePath: live.filePath, baseDir: live.baseDir };
+	}
+	return { name: skill.name, filePath: skill.filePath, baseDir: skill.baseDir };
+}
+
+function extractInvokedSkillName(prompt: string): string | undefined {
+	const match = prompt.match(NATIVE_SKILL_PROMPT_RE);
+	if (!match) return undefined;
+	const raw = match[1];
+	const slashIndex = raw.lastIndexOf("/");
+	return slashIndex === -1 ? raw : raw.slice(slashIndex + 1);
+}
+
 function modelRoleBlock(pi: ExtensionAPI): string | undefined {
 	const roles = pi.pi.settings.getModelRoles();
 	const lines = Object.entries(roles)
@@ -76,7 +120,7 @@ function modelRoleBlock(pi: ExtensionAPI): string | undefined {
 		.map(([name, value]) => `- ${name}: ${String(value)}`);
 	if (lines.length === 0) return undefined;
 	return [
-		"## Pstack omp model roles",
+		MODEL_ROLES_HEADING,
 		"",
 		"This session's live `modelRoles` from `~/.omp/agent/config.yml` (written by `/setup-pstack`).",
 		"",
@@ -85,19 +129,17 @@ function modelRoleBlock(pi: ExtensionAPI): string | undefined {
 }
 
 export default function pstackExtension(pi: ExtensionAPI): void {
-	const skills = discoverSkills();
+	const { entries: skills, names: skillNames } = getSkillCatalog();
 	const register = (commandName: string, skill: SkillEntry) => {
 		pi.registerCommand(commandName, {
 			description: skill.description,
 			handler: async (args, ctx) => {
 				try {
-					const built = await buildSkillPromptMessage(
-						{ name: skill.name, filePath: skill.filePath, baseDir: skill.baseDir },
-						{
-							args,
-							prompt: `/${commandName}${args.trim() ? ` ${args.trim()}` : ""}`,
-						},
-					);
+					const target = resolveSkillTarget(pi, skill);
+					const built = await buildSkillPromptMessage(target, {
+						args,
+						prompt: `/${commandName}${args.trim() ? ` ${args.trim()}` : ""}`,
+					});
 					const roles = modelRoleBlock(pi);
 					const content = roles ? `${built.message}\n\n${roles}` : built.message;
 					pi.sendMessage(
@@ -120,7 +162,25 @@ export default function pstackExtension(pi: ExtensionAPI): void {
 	};
 
 	for (const skill of skills) {
+		if (skill.name.startsWith("principle-")) continue;
 		register(skill.name, skill);
 		if (skill.name === "swarm") register("pstack-swarm", skill);
 	}
+
+	pi.on("before_agent_start", (event, ctx) => {
+		if (ctx.agent.kind !== "main") return;
+		const skillName = extractInvokedSkillName(event.prompt);
+		if (!skillName || !skillNames.has(skillName)) return;
+		if (event.prompt.includes(MODEL_ROLES_HEADING)) return;
+		const roles = modelRoleBlock(pi);
+		if (!roles) return;
+		return {
+			message: {
+				customType: "pstack-model-roles",
+				content: roles,
+				display: false,
+				attribution: "agent",
+			},
+		};
+	});
 }

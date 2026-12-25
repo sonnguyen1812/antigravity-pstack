@@ -121,6 +121,7 @@ const skillsDir = join(ROOT, "skills");
 const skillNames = existsSync(skillsDir)
   ? readdirSync(skillsDir).filter((n) => statSync(join(skillsDir, n)).isDirectory()).sort()
   : [];
+const skillNameSet = new Set(skillNames);
 
 for (const dirName of skillNames) {
   const rel = `skills/${dirName}/SKILL.md`;
@@ -193,10 +194,6 @@ const VALID_TOOLS = new Set([
   "recall",
   "reflect",
   "learn",
-  "generate_image",
-  "tts",
-  "browser",
-  "computer",
 ]);
 
 const agentsDir = join(ROOT, "agents");
@@ -234,6 +231,22 @@ for (const file of agentFiles) {
     for (const t of fm.tools) {
       if (!VALID_TOOLS.has(t)) {
         fail(rel, `unrecognized omp tool name "${t}"`);
+      } else if (t === "ask") {
+        fail(rel, 'tools must not include "ask" (subagents must not prompt the human per worker.md)');
+      }
+    }
+  }
+  if (fm.autoloadSkills !== undefined) {
+    if (
+      !Array.isArray(fm.autoloadSkills) ||
+      fm.autoloadSkills.some((s) => typeof s !== "string" || s.length === 0)
+    ) {
+      fail(rel, "autoloadSkills must be an array of non-empty skill names");
+    } else {
+      for (const s of fm.autoloadSkills) {
+        if (!skillNameSet.has(s)) {
+          fail(rel, `autoloadSkills references unknown skill "${s}"`);
+        }
       }
     }
   }

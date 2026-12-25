@@ -12,10 +12,10 @@ pass a field or value an omp tool schema rejects.
 
 | Cursor / Antigravity | omp |
 | --- | --- |
-| `Task`, `invoke_subagent` | `task` tool. One spawn is the flat form; parallel spawns use one call with required `context` plus `tasks[]` items (`agent`, `task`, `solutionSpace`, optional `name`, `isolated`, `model`, `effort`, `outputSchema`). Spawns run in the background by default and deliver their result; use `wait` to block on them. |
+| `Task`, `invoke_subagent` | `task` tool. `task.batch` defaults to `true`, so the wire schema is `{ context, tasks[] }` even for one spawn (`agent`, `task`, `solutionSpace`, optional `name`, `isolated`, `model`, `effort`, `outputSchema`); the flat form is a runtime fallback or primary only when `task.batch: false`. Spawns run in the background by default and deliver their result; use `wait` to block on them. `lsp` inside subagents requires `task.enableLsp: true` (default `false`). |
 | `AskQuestion`, `ask_question` | `ask` tool. It renders one HTML `<form>`; in headless runs the tool is absent, so ask in plain text or follow the autonomous-run rules. |
 | todolist, `update_steps`, `update_focus` | `todo` tool (`op: init|start|done|drop|append|view`, `list` of `{phase, items}`, `task`, `phase`). Keep the playbook's steps verbatim as items. `todo` never takes a turn alone: emit it beside the next real tool call. No `update_focus`; the HUD and `todo.view` show the list. |
-| Run another pstack skill (`/name` or "the **name** skill") | Read `skill://<name>` (or `skill://<name>/SKILL.md`) and follow it. `/skill:<name>` is omp's native skill command; this plugin's extension also registers the short `/name` commands (`/poteto-mode`, `/how`, `/swarm`, ...). Skills hidden with `disable-model-invocation: true` stay readable through `skill://` and callable through `/skill:<name>` and the extension commands. |
+| Run another pstack skill (`/name` or "the **name** skill") | Read `skill://<name>` (or `skill://<name>/SKILL.md`) and follow it. `/skill:<name>` is omp's native skill command; this plugin's extension also registers short `/name` commands for non-principle skills (`/poteto-mode`, `/how`, `/swarm`, `/pstack-swarm`, ...). Reach `principle-*` skills via `skill://principle-<name>` or `/skill:principle-<name>` rather than top-level `/principle-*` commands. Skills hidden with `disable-model-invocation: true` stay readable through `skill://` and callable through `/skill:<name>` and the extension commands. |
 | `/loop` | omp's `/loop` mode (`/loop <count|duration> [--while|--until '<cmd>'] [prompt]`), or a `bash` background job (`cmd &`, then `wait` or `proc://<id>`). |
 | `/goal` | omp's `/goal` mode (`/goal set <objective>`, `/goal show|pause|resume|drop|budget`) and `omp --goal`. |
 | `schedule` (Antigravity timer/cron) | omp's `/schedule` (`/schedule <when> <prompt>`, `/schedule list`, `/schedule cancel <id>|all`) for delayed prompts, plus `/loop` for bounded repetition. A background `bash` watcher or a `task` watcher can wake you on an event. |
@@ -61,9 +61,12 @@ pstack role names map to omp custom chat roles and shipped agents:
   session model, remove its `pstack-*` key (or choose the `inherit` preset); omp then falls
   back to the parent session model.
 - `pstack-panel` and `pstack-cross-judge` values are comma-separated exact selectors; a
-  list length sets the panel size. When `task.perCallModel` is on, pass one exact selector
-  from the list as the item's `model`. The extension appends the live `pstack-*` roles to
-  every pstack skill prompt it invokes, so the agent sees the current selectors.
+  list length sets the panel size. With `task.perCallModel: off`, comma-separated
+  `pstack-panel` acts as a fallback chain (always picking the first available model); with
+  `task.perCallModel: on`, every model listed in `pstack-panel` is granted for per-item
+  `model` selection unless narrowed by `task.perCallModelAllow`. The extension appends the
+  live `pstack-*` roles to every pstack skill prompt it invokes (including native
+  `/skill:<name>` calls), so the agent sees the current selectors.
 - `pstack-code` covers pstack's four code roles because omp routes models per agent, and all
   four share the same budget tier in every preset. To give one playbook its own model, add
   a separate agent in `agents/` with its own role alias.
@@ -78,7 +81,8 @@ pstack role names map to omp custom chat roles and shipped agents:
 | `.cursor/skills/`, `~/.cursor/skills/`, `.agents/skills/` | `.omp/skills/<name>/SKILL.md` (project), `~/.omp/agent/skills/<name>/SKILL.md` (user). Plugin skills live in `<pstack>/skills/`. |
 | `.cursor/rules/*.mdc`, Antigravity `rules/*.md` | omp rules: `.omp/rules/*.{md,mdc}` (project), `~/.omp/agent/rules/*.{md,mdc}` (user), plus `RULES.md` and `AGENTS.md`. Projected model choices live in `config.yml` `modelRoles`, not in a rule file. |
 | Project / global instructions | `AGENTS.md` and `RULES.md` (project and `.omp/AGENTS.md`), `~/.omp/agent/AGENTS.md` and `RULES.md` (user). |
-| `agents/*.md` | `.omp/agents/<name>.md` (project), `~/.omp/agent/agents/<name>.md` (user), or `<pstack>/agents/<name>.md` (plugin). Frontmatter is the omp task-agent schema (`name`, `description`, `tools`, `spawns`, `model`, `thinking-level`, `skills`, `autoloadSkills`, `mcp`, `output`, ...). |
+| `agents/*.md` | `.omp/agents/<name>.md` (project), `~/.omp/agent/agents/<name>.md` (user), or `<pstack>/agents/<name>.md` (plugin). Frontmatter is the omp/19.8.14 task-agent schema (`name`, `description`, `tools`, `spawns`, `model`, `thinkingLevel`/`thinking`, `autoloadSkills`, `skills`, `mcp`, `readSummarize`, `memory`, `blocking`, `structured`, `prewalk`, `advisor`, `output`). |
+| Embedded harness docs | `omp://` lists embedded harness docs and `omp://<file>.md` reads one; avoid reading `omp://` unless asked. |
 | Cursor transcripts `~/.cursor/projects/<slug>/agent-transcripts/`, Antigravity brain logs | omp sessions: `~/.omp/agent/sessions/<project-dir>/<timestamp>_<uuid>.jsonl`, indexed by `session://` (bare lists recent sessions for this project; `session://<id>` reads one). A subagent transcript is `<parent-session-dir>/<agentId>.jsonl`, readable through `history://<id>`. `worktree-audit.sh` reads `${OMP_SESSIONS_DIR:-$HOME/.omp/agent/sessions}`. |
 | `https://github.com/cursor/plugins/blob/main/pstack/<path>` | `<pstack>/<path>` when present locally. Read the local copy; give the user the URL only when they need a link. |
 | Scratch files / reports | Workspace scratch (gitignored) or `local://` artifacts; session artifacts live beside the session JSONL. |

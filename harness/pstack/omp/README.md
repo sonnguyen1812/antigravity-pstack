@@ -230,7 +230,7 @@ pstack also ships [`poteto-agent`](./agents/poteto-agent.md) (spawned via the `t
 
 [`/poteto-mode`](./skills/poteto-mode/SKILL.md) and [`poteto-agent`](./agents/poteto-agent.md) route through the same wrapper.
 
-pstack also ships [Comment Sicko](./agents/comment-sicko.md), a read-only comment cleaner available via the `task` tool (`agent: "comment-sicko"`). usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
+pstack also ships [Comment Sicko](./agents/comment-sicko.md), a comment cleaner that deletes dead comments and flags refactor targets, available via the `task` tool (`agent: "comment-sicko"`). usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
 
 ## principles
 
